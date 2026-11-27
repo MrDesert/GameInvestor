@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Инвестор — путь к миллиону</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#131822; --panel2:#1a2130; --line:#232c3d;
+  --text:#e6edf7; --muted:#8492a8; --green:#22c55e; --red:#ef4444;
+  --accent:#3b82f6; --gold:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:var(--bg); color:var(--text); overflow:hidden; font-size:14px;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+.hidden{display:none !important}
+.up{color:var(--green)}
+.down{color:var(--red)}
+
+/* ---------- START ---------- */
+#start{
+  height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;gap:18px;text-align:center;
+  background:radial-gradient(circle at 50% 0%,#16203a 0%,#0b0e14 60%);
+}
+#start h1{font-size:30px;margin:0;letter-spacing:-.5px}
+#start .sub{color:var(--muted);max-width:440px;line-height:1.55;font-size:14px}
+.seed-box{display:flex;gap:8px;width:100%;max-width:420px}
+.seed-box input{
+  flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:13px 14px;color:var(--text);font-size:15px;outline:none;min-width:0;
+}
+.seed-box input:focus{border-color:var(--accent)}
+.btn{
+  padding:13px 18px;border-radius:12px;font-weight:600;font-size:15px;
+  background:var(--accent);color:#fff;transition:.15s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.full{width:100%;max-width:420px}
+
+/* ---------- GAME ---------- */
+#game{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;background:var(--bg)}
+.hud{
+  padding:10px 14px 8px;background:var(--panel);border-bottom:1px solid var(--line);
+  padding-top:max(10px,env(safe-area-inset-top));
+}
+.hud-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.brand{font-weight:700;color:var(--text);font-size:13px}
+.hud-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.hud-stats>div{display:flex;flex-direction:column;gap:2px}
+.hud-stats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.hud-stats b{font-size:16px;font-variant-numeric:tabular-nums}
+#hudNet{color:var(--gold)}
+.bar{height:5px;background:#1d2534;border-radius:3px;margin-top:9px;overflow:hidden}
+#goalBar{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e,#fbbf24);border-radius:3px;transition:width .4s}
+
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button{
+  flex:1;padding:12px 4px;font-size:13px;font-weight:600;color:var(--muted);
+  border-bottom:2px solid transparent;transition:.15s;
+}
+.tabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 90px}
+
+.bottom{
+  position:fixed;bottom:0;left:0;right:0;max-width:760px;margin:0 auto;
+  display:flex;gap:8px;padding:10px 12px;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#0b0e14 35%);
+}
+.bottom .btn{flex:1;padding:15px 10px;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.bottom .btn.secondary{flex:0 0 84px;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+
+/* chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  padding:7px 13px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);
+  font-size:12px;color:var(--muted);white-space:nowrap;font-weight:600;
+}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* market tools */
+.market-tools{display:flex;gap:8px;margin-bottom:10px}
+.search{
+  flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;color:var(--text);font-size:13px;outline:none;
+}
+.search:focus{border-color:var(--accent)}
+.sort{
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:10px 8px;color:var(--text);font-size:13px;outline:none;max-width:150px;
+}
+
+/* market item */
+.item{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:7px;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:.12s;
+}
+.item:active{background:var(--panel2);transform:scale(.995)}
+.item-left{flex:1;min-width:0}
+.item-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tick{font-size:10px;color:var(--muted);background:var(--panel2);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.item-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-mid{flex:0 0 auto;opacity:.9}
+.item-right{text-align:right;flex:0 0 auto;min-width:74px}
+.price{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.chg{font-size:11px;font-weight:600;margin-top:2px}
+
+/* portfolio */
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sum-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sum-card span{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
+.sum-card b{font-size:17px;font-variant-numeric:tabular-nums}
+.chart-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.chart-wrap h4{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+canvas{display:block;width:100%;height:150px}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:13px;line-height:1.6}
+
+.hold{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:11px 12px;margin-bottom:8px;cursor:pointer;transition:.12s;
+}
+.hold:active{background:var(--panel2);transform:scale(.995)}
+.hold-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hold-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hold-val{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.hold-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px;gap:8px}
+.pnl{font-weight:700}
+.pnl.up{color:var(--green)}
+.pnl.down{color:var(--red)}
+.debt-tag{color:#ffb547;font-size:11px}
+
+/* news */
+.news-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+.news-day{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.news-head{font-weight:700;font-size:14px;line-height:1.35;margin-bottom:5px}
+.news-body{font-size:12.5px;color:var(--muted);line-height:1.5}
+.news-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel2)}
+.tag.up{color:var(--green);background:rgba(34,197,94,.12)}
+.tag.down{color:var(--red);background:rgba(239,68,68,.12)}
+.tag.clickable{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.tag.clickable:active{opacity:.7}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.sheet{
+  background:#101521;width:100%;max-width:760px;max-height:92dvh;overflow-y:auto;
+  border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);animation:slideUp .22s ease;overscroll-behavior:contain;
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:20px;max-height:88dvh;border:1px solid var(--line)}}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.sheet-head h3{margin:0;font-size:18px;line-height:1.25}
+.sheet-head .cat{font-size:11px;color:var(--muted);margin-top:3px}
+.close-x{width:34px;height:34px;border-radius:50%;background:var(--panel2);font-size:18px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.big-price{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.big-chg{font-size:13px;font-weight:700;margin-left:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+.stat span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.stat b{font-size:13px;font-variant-numeric:tabular-nums}
+.section-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;font-weight:700}
+.trade-row{display:flex;gap:8px;margin-bottom:8px}
+.trade-row input{
+  flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:12px;color:var(--text);font-size:15px;outline:none;
+}
+.trade-row input:focus{border-color:var(--accent)}
+.trade-row .btn{flex:0 0 auto;padding:12px 16px;font-size:13px}
+.levs{display:flex;gap:5px;margin-bottom:10px}
+.levs button{padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.levs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.msg{margin-top:10px;font-size:12.5px;padding:9px 12px;border-radius:10px;background:rgba(59,130,246,.12);color:#8bb8ff}
+.msg.err{background:rgba(239,68,68,.12);color:#ff9b9b}
+.msg:empty{display:none}
+.pos-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:10px;font-size:12.5px}
+.pos-box .row{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
+.pos-box .row b{color:var(--text);font-variant-numeric:tabular-nums}
+.pos-box .row b.up{color:var(--green)}
+.pos-box .row b.down{color:var(--red)}
+.hint-small{font-size:11px;color:var(--muted);margin-top:6px}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:200;
+  background:#1e293b;border:1px solid var(--line);padding:11px 18px;border-radius:12px;
+  font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .2s;
+}
+@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.win-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:16px}
+.win-overlay h2{font-size:28px;margin:0;background:linear-gradient(90deg,#fbbf24,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+
+<!-- ================= START ================= -->
+<div id="start">
+  <div style="font-size:52px">💹</div>
+  <h1>Инвестор</h1>
+  <p class="sub">У вас <b>$100</b>. Цель — <b>$1 000 000</b>.<br>
+  Акции, облигации, фонды, крипта, товары, накопительные счёта и вклады.<br>
+  Новости двигают цены. Каждый сид — уникальный мир.</p>
+  <div class="seed-box">
+    <input id="seedInput" placeholder="Сид игры" autocomplete="off" spellcheck="false">
+    <button class="btn ghost" id="randomSeed" title="Случайный сид">🎲</button>
+  </div>
+  <button class="btn green full" id="startBtn">Начать игру</button>
+  <button class="btn ghost full hidden" id="continueBtn">Продолжить сохранение</button>
+  <div style="font-size:11px;color:var(--muted);max-width:420px;line-height:1.5">
+    Совет: на графике видны точки входа и выхода. Плечо использовать с осторожностью — позиция ликвидируется при просадке.
+  </div>
+</div>
+
+<!-- ================= GAME ================= -->
+<div id="game" class="hidden">
+  <header class="hud">
+    <div class="hud-top">
+      <div class="brand">💹 Инвестор</div>
+      <div>День <b id="dayNum" style="color:var(--text)">0</b></div>
+    </div>
+    <div class="hud-stats">
+      <div><span>Наличные</span><b id="hudCash">$100.00</b></div>
+      <div><span>Капитал</span><b id="hudNet">$100.00</b></div>
+      <div><span>Цель</span><b>$1.00M</b></div>
+    </div>
+    <div class="bar"><div id="goalBar"></div></div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="market" class="active">Рынок</button>
+    <button data-tab="portfolio">Портфель</button>
+    <button data-tab="news">Новости</button>
+  </nav>
+
+  <main id="content"></main>
+
+  <footer class="bottom">
+    <button class="btn secondary" id="btnWeek">+7</button>
+    <button class="btn green" id="btnDay">Следующий день ▶</button>
+  </footer>
+</div>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* =========================================================
+   RNG
+   ========================================================= */
+function hashStr(s){
+  let h = 2166136261;
+  for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); }
+  return h>>>0;
+}
+class RNG {
+  constructor(seed){
+    this.a = (typeof seed === 'number') ? (seed>>>0) : hashStr(String(seed));
+  }
+  next(){
+    let a = this.a|0;
+    a = (a + 0x6D2B79F5)|0;
+    let t = Math.imul(a ^ (a>>>15), 1|a);
+    t = (t + Math.imul(t ^ (t>>>7), 61|t)) ^ t;
+    this.a = a;
+    return ((t ^ (t>>>14))>>>0) / 4294967296;
+  }
+  range(min,max){ return min + (max-min)*this.next(); }
+  int(min,max){ return Math.floor(this.range(min,max+1)); }
+  pick(arr){ return arr[Math.floor(this.next()*arr.length)]; }
+  gauss(){
+    const u = 1-this.next(), v = this.next();
+    return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v);
+  }
+}
+function shuffleArr(a,r){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(r.next()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function round2(x){ return Math.round(x*100)/100; }
+function tpl(s,o){ return s.replace(/\{(\w+)\}/g,(m,k)=> o[k]!==undefined?o[k]:m); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtMoney(n){
+  const neg = n < 0; n = Math.abs(n);
+  let s;
+  if(n >= 1e9) s = (n/1e9).toFixed(2)+'B';
+  else if(n >= 1e6) s = (n/1e6).toFixed(2)+'M';
+  else if(n >= 1e4) s = (n/1e3).toFixed(1)+'K';
+  else s = n.toFixed(2);
+  return (neg?'-$':'$') + s;
+}
+function fmtPrice(p){
+  if(p >= 100) return p.toFixed(2);
+  if(p >= 1) return p.toFixed(2);
+  return p.toFixed(4);
+}
+
+/* =========================================================
+   DATA POOLS
+   ========================================================= */
+const SECTORS = ['Технологии','Энергетика','Финансы','Медицина','Ритейл','Промышленность','Медиа','Космос','Агросектор','Недвижимость'];
+
+const STOCK_A = ['Нео','Гипер','Альфа','Квант','Вектор','Омега','Сигма','Техно','Эко','Гео','Крио','Люми','Астро','Магна','Нова','Ультра','Инфра','Соляр','Терра','Кибер','Зенит','Орион','Пульс','Форвард','Атлас','Кобальт','Дельта','Импульс','Логос','Метрон','Радиус','Синтез','Фотон','Эверест','Борей','Стелс','Вулкан','Мираж','Кванта','Нейро','Крипто','Синта','Гелио','Терра','Аэро','Био','Нано','Макро','Микро','Индустрия'];
+const STOCK_B = ['Корп','Индастриз','Софт','Тех','Энерго','Фарм','Логистик','Медиа','Ритейл','Моторс','Холдинг','Системс','Лабс','Груп','Аэро','Дайнемикс','Воркс','Солюшнс','Кэпитал','Строй','Хэлс','Майнинг','Роботикс','Секьюрити','Диджитал','Трейд','Банк','Инвест','Металл','Хим','Агро','Пласт','Сталь','Био','Нано','Космо','Мед'];
+
+const CRYPTO_NAMES = ['Зорк','Квинт','Флюкс','Небула','Орикс','Пульсар','Люмен','Нексус','Гелиос','Синтра','Миракс','Вольт','Аэтер','Дракс','Соларис','Титан','Вортекс','Кванта','Эфирис','Криптон','Астра','Ион','Пиксель','Нейрон','Зенит','Оникс','Радиант','Спектр','Магнус','Ферон','Крипта','Байт','Нода','Чейн','Либра','Денар','Аурум','Стеллар'];
+
+const COMMODITY_POOL = ['Золото','Серебро','Нефть','Природный газ','Пшеница','Кукуруза','Литий','Медь','Кофе','Платина','Уран','Кобальт','Хлопок','Сахар','Никель','Какао','Алюминий','Палладий'];
+
+const CATS = {
+  stock:     {name:'Акции',               color:'#5b9dff'},
+  bond:      {name:'Облигации',           color:'#4ad991'},
+  fund:      {name:'Фонды',               color:'#b07bff'},
+  crypto:    {name:'Крипта',              color:'#ffb547'},
+  commodity: {name:'Товары',              color:'#ff7b7b'},
+  cashfund:  {name:'Денежный рынок',      color:'#8f9bb3'},
+  savings:   {name:'Накопительные счета', color:'#7dd3fc'},
+  deposit:   {name:'Вклады',              color:'#34d399'}
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let rng = new RNG('seed');
+let state = null;
+let activeTab = 'market';
+let marketFilter = 'all';
+let marketSearch = '';
+let marketSort = 'cat';
+let curInstId = null;
+let curLev = 1;
+
+const GOAL = 1000000;
+const SAVE_KEY = 'investor_save_v2';
+
+/* =========================================================
+   WORLD GENERATION
+   ========================================================= */
+function genHistory(price, vol, drift, n){
+  const arr = new Array(n);
+  arr[n-1] = price;
+  for(let i=n-2;i>=0;i--){
+    const ret = drift + vol*rng.gauss();
+    arr[i] = Math.max(0.01, arr[i+1] / (1 + ret));
+  }
+  return arr;
+}
+
+function generateInstruments(){
+  const usedNames = new Set();
+  const usedTickers = new Set();
+  const list = [];
+
+  const nameGen = () => {
+    for(let t=0;t<400;t++){
+      const n = rng.pick(STOCK_A) + rng.pick(STOCK_B);
+      if(!usedNames.has(n)){ usedNames.add(n); return n; }
+    }
+    let n = 'Компания' + usedNames.size;
+    usedNames.add(n); return n;
+  };
+  const tickGen = (name) => {
+    const base = name.slice(0,3).toUpperCase();
+    let t = base, i = 1;
+    while(usedTickers.has(t)){ t = base + (i++); }
+    usedTickers.add(t);
+    return t;
+  };
+
+  /* ---------- АКЦИИ ---------- */
+  const sectors = shuffleArr(SECTORS.slice(), rng);
+  const nStocks = rng.int(16, 22);
+  for(let i=0;i<nStocks;i++){
+    const name = nameGen();
+    const sector = sectors[i % sectors.length];
+    const price = round2(rng.range(5, 480));
+    const vol = rng.range(0.012, 0.032);
+    const beta = rng.range(0.4, 1.9);
+    const drift = rng.range(-0.0008, 0.0014);
+    const div = rng.next() < 0.45 ? 0 : round2(rng.range(0.5, 7));
+    const pe = round2(rng.range(5, 60));
+    const mcap = price * rng.range(10e6, 5e9);
+    list.push({
+      id:'st'+i, cat:'stock', name, ticker:tickGen(name), sector,
+      price, vol, beta, drift, div, pe, mcap,
+      history: genHistory(price, vol, drift, 8), dead:false
+    });
+  }
+
+  /* ---------- ОБЛИГАЦИИ ---------- */
+  const nBonds = rng.int(7, 11);
+  for(let i=0;i<nBonds;i++){
+    const gov = i < 3;
+    const coupon = round2(rng.range(3, 13));
+    const rating = gov ? 'AAA' : rng.pick(['AA','A','BBB','BB','B']);
+    const maturityDay = rng.int(40, 400);
+    const price = round2(100 + rng.range(-8, 8));
+    const vol = rng.range(0.0010, 0.0032);
+    const issuer = gov ? rng.pick(['Минфин','Гос. казначейство','Центробанк']) : nameGen();
+    const name = gov
+      ? 'Гос. облигации «' + rng.pick(['Кратко','Средне','Долго','Инфляц.']) + 'срок»'
+      : 'Облигация «' + issuer + '»';
+    list.push({
+      id:'bd'+i, cat:'bond', name, ticker:'ОБ'+i,
+      price, vol, beta:-0.15, drift:0,
+      coupon, rating, maturityDay, issuer, gov,
+      history: genHistory(price, vol, 0, 8), dead:false
+    });
+  }
+
+  /* ---------- ФОНДЫ ---------- */
+  const fundDefs = [
+    {name:'Индексный фонд «Меркурий»', ticker:'IDX', beta:1.0, vol:0.006, drift:0.0002, strategy:'Копирует широкий рынок акций. Низкая комиссия.'},
+    {name:'Фонд сектора «' + rng.pick(sectors) + '»', ticker:'SEC', beta:1.2, vol:0.013, drift:0.0003, strategy:'Инвестирует в компании одного сектора. Выше риск — выше потенциал.'},
+    {name:'Леверидж-фонд 2x «Турбо»', ticker:'LVG', beta:2.0, vol:0.017, drift:0.0004, strategy:'Даёт удвоенную дневную доходность индекса. Опасно на падающем рынке.'},
+    {name:'Облигационный фонд «Стабильность»', ticker:'BND', beta:-0.2, vol:0.003, drift:0.00015, strategy:'Портфель государственных и корпоративных облигаций.'},
+    {name:'Фонд роста «Восход»', ticker:'GRW', beta:1.4, vol:0.016, drift:0.0005, strategy:'Компании с высоким потенциалом роста. Высокая волатильность.'},
+    {name:'Фонд стоимости «Гранит»', ticker:'VAL', beta:0.8, vol:0.009, drift:0.0001, strategy:'Недооценённые компании с устойчивым бизнесом и дивидендами.'}
+  ];
+  fundDefs.forEach((f,i)=>{
+    const price = round2(rng.range(25, 220));
+    list.push({
+      id:'fd'+i, cat:'fund', name:f.name, ticker:f.ticker,
+      price, vol:f.vol, beta:f.beta, drift:f.drift, strategy:f.strategy,
+      history: genHistory(price, f.vol, f.drift, 8), dead:false
+    });
+  });
+
+  /* ---------- КРИПТА ---------- */
+  const nCrypto = rng.int(8, 12);
+  const cryptoNames = shuffleArr(CRYPTO_NAMES.slice(), rng);
+  for(let i=0;i<nCrypto;i++){
+    const name = cryptoNames[i];
+    const price = round2(rng.range(0.3, 4000) * 100) / 100;
+    const vol = rng.range(0.025, 0.070);
+    const drift = rng.range(-0.0015, 0.0018);
+    list.push({
+      id:'cr'+i, cat:'crypto', name, ticker: name.slice(0,3).toUpperCase() + (i+1),
+      price, vol, beta: rng.range(0.2, 0.7), drift,
+      staking: round2(rng.range(0, 12)),
+      supply: rng.pick(['фиксированное','инфляционное','дефляционное']),
+      history: genHistory(price, vol, drift, 8), dead:false
+    });
+  }
+
+  /* ---------- ТОВАРЫ ---------- */
+  const nCom = rng.int(8, 10);
+  const coms = shuffleArr(COMMODITY_POOL.slice(), rng);
+  for(let i=0;i<nCom;i++){
+    const name = coms[i];
+    const price = round2(rng.range(12, 2400));
+    const vol = rng.range(0.008, 0.022);
+    const drift = rng.range(-0.0004, 0.0006);
+    list.push({
+      id:'cm'+i, cat:'commodity', name, ticker: name.slice(0,3).toUpperCase() + (i+1),
+      price, vol, beta: rng.range(-0.2, 0.5), drift,
+      unit: rng.pick(['унция','баррель','тонна','бушель','фунт']),
+      history: genHistory(price, vol, drift, 8), dead:false
+    });
+  }
+
+  /* ---------- ДЕНЕЖНЫЙ РЫНОК ---------- */
+  const cfRate = round2(rng.range(3.5, 9.5));
+  list.push({
+    id:'cf0', cat:'cashfund', name:'Денежный фонд «Резерв»', ticker:'CASH',
+    price: 100, vol:0, beta:0, drift:0,
+    rate: cfRate,
+    history: genHistory(100, 0, cfRate/100/365, 8), dead:false
+  });
+
+  /* ---------- НАКОПИТЕЛЬНЫЕ СЧЕТА ---------- */
+  const savDefs = [
+    {name:'Накопительный счёт «Копилка»', ticker:'SV1', rate: round2(rng.range(3, 5))},
+    {name:'Накопительный счёт «Резерв»', ticker:'SV2', rate: round2(rng.range(5, 7.5))},
+    {name:'Накопительный счёт «Подушка»', ticker:'SV3', rate: round2(rng.range(7.5, 10))}
+  ];
+  savDefs.forEach((d,i)=>{
+    list.push({
+      id:'sv'+i, cat:'savings', name:d.name, ticker:d.ticker,
+      price:1, vol:0, beta:0, drift:0, rate:d.rate,
+      history:[1,1,1,1,1,1,1,1], dead:false
+    });
+  });
+
+  /* ---------- ВКЛАДЫ ---------- */
+  const depDefs = [
+    {name:'Срочный вклад «Стабильный» на 30 дней', ticker:'DP1', termDays:30, rate: round2(rng.range(8, 10)), minAmount:10},
+    {name:'Срочный вклад «Доходный» на 90 дней', ticker:'DP2', termDays:90, rate: round2(rng.range(11, 14)), minAmount:25},
+    {name:'Срочный вклад «Максимум» на 180 дней', ticker:'DP3', termDays:180, rate: round2(rng.range(14, 18)), minAmount:50}
+  ];
+  depDefs.forEach((d,i)=>{
+    list.push({
+      id:'dp'+i, cat:'deposit', name:d.name, ticker:d.ticker,
+      price:1, vol:0, beta:0, drift:0, rate:d.rate,
+      termDays:d.termDays, minAmount:d.minAmount,
+      history:[1,1,1,1,1,1,1,1], dead:false
+    });
+  });
+
+  return list;
+}
+
+/* =========================================================
+   NEWS
+   ========================================================= */
+const NEWS_C_POS = [
+  ['{n} отчиталась о прибыли выше прогнозов','Квартальные результаты превзошли ожидания аналитиков: выручка выросла на {p}%.'],
+  ['{n} объявила о выкупе акций','Совет директоров одобрил программу обратного выкупа на ${p} млн — это поддержит котировки.'],
+  ['{n} заключила крупный контракт','Соглашение с государственным заказчиком обеспечит загрузку мощностей на годы вперёд.'],
+  ['Аналитики повысили рейтинг {n}','Инвестиционные дома пересмотрели целевую цену вверх после сильного отчёта.'],
+  ['{n} представила прорывной продукт','Новинка может существенно расширить долю рынка компании.'],
+  ['Крупный фонд вошёл в капитал {n}','Институциональный инвестор купил пакет акций — рынок воспринял это как знак доверия.'],
+  ['{n} повысила дивиденды на {p}%','Компания радует акционеров рекордными выплатами.']
+];
+const NEWS_C_NEG = [
+  ['{n} потеряла крупного клиента','Разрыв контракта сократит выручку следующего квартала примерно на {p}%.'],
+  ['Регулятор начал проверку в отношении {n}','Претензии касаются отчётности компании. Инвесторы нервничают.'],
+  ['{n} снизила прогноз по выручке','Менеджмент предупредил о замедлении спроса во втором полугодии.'],
+  ['Утечка данных: хакеры атаковали {n}','Скомпрометированы данные {p} тыс. пользователей. Грозят штрафы.'],
+  ['Топ-менеджер {n} ушёл в отставку на фоне скандала','Неожиданная смена руководства усиливает неопределённость.'],
+  ['Суд обязал {n} выплатить штраф','Размер взыскания — ${p} млн. Это ударит по прибыли.'],
+  ['{n} приостановила производство','Причина — авария на ключевом объекте. Сроки восстановления неизвестны.']
+];
+const NEWS_SECTOR_POS = [
+  ['Сектор «{s}» получил господдержку','Власти объявили о льготах и субсидиях для компаний сектора.'],
+  ['Сектор «{s}» показывает рекордный рост','Отраслевая статистика превзошла все прогнозы.'],
+  ['Крупные инвестиции пришли в сектор «{s}»','Объявлено о вложении {p} млрд в инфраструктуру отрасли.']
+];
+const NEWS_SECTOR_NEG = [
+  ['Новые пошлины ударят по сектору «{s}»','Импортные ограничения повысят издержки компаний отрасли.'],
+  ['Сектор «{s}» столкнулся с перепроизводством','Цены на продукцию отрасли падают, маржа сжимается.'],
+  ['Регулятор ужесточает правила для сектора «{s}»','Новые требования увеличат расходы компаний.']
+];
+const NEWS_CRYPTO_POS = [
+  ['Крупная биржа добавила {n} в листинг','Это заметно расширяет доступ инвесторов к монете.'],
+  ['Крупный фонд заявил о покупке {n}','Институциональные деньги приходят в криптовалюту.'],
+  ['{n} внедрил обновление сети','Комиссии снизились, пропускная способность выросла в {p} раз.'],
+  ['Сообщество {n} одобрило важный апгрейд','Протокол становится быстрее и дешевле.'],
+  ['Крупный ритейлер начал принимать {n}','Реальное применение монеты расширяется.']
+];
+const NEWS_CRYPTO_NEG = [
+  ['Хакеры взломали мост {n}','Украдено ${p} млн. Доверие к проекту подорвано.'],
+  ['Регулятор одной из стран запретил {n}','Ограничения могут распространиться и на другие юрисдикции.'],
+  ['Разработчики {n} объявили о задержке обновления','Технические проблемы откладывают ключевой апгрейд.'],
+  ['Крупный держатель {n} начал распродажу','Давление на рынок усиливается.'],
+  ['{n} исключён с крупной биржи','Ликвидность монеты резко падает.']
+];
+const NEWS_COM_POS = [
+  ['Дефицит {n} толкает цены вверх','Запасы на складах достигли минимума за {p} лет.'],
+  ['Спрос на {n} резко вырос','Промышленность наращивает закупки.'],
+  ['Перебои с поставками {n}','Логистические проблемы ограничивают предложение.']
+];
+const NEWS_COM_NEG = [
+  ['Перепроизводство {n} давит на цены','Предложение превышает спрос, склады переполнены.'],
+  ['Спрос на {n} падает','Крупнейшие потребители сокращают закупки.'],
+  ['Открыты новые месторождения {n}','Ожидается рост предложения на рынке.']
+];
+
+function pushNews(headline, body, effects, tags, kind){
+  for(const t of effects){
+    state.effects.push({
+      match: t.match,
+      daily: t.impact / t.duration,
+      daysLeft: t.duration,
+      total: t.impact,
+      label: t.label
+    });
+  }
+  state.news.unshift({
+    day: state.day, headline, body,
+    tags: tags || [], kind: kind || 'market'
+  });
+  if(state.news.length > 70) state.news.length = 70;
+}
+
+function matchEffect(e, inst){
+  const m = e.match;
+  if(m.type === 'id') return inst.id === m.value;
+  if(m.type === 'cat') return inst.cat === m.value;
+  if(m.type === 'sector') return inst.cat === 'stock' && inst.sector === m.value;
+  if(m.type === 'all') return inst.cat !== 'cashfund' && inst.cat !== 'savings' && inst.cat !== 'deposit';
+  return false;
+}
+
+function equityTargets(impact, duration){
+  return [
+    {match:{type:'cat', value:'stock'}, impact, duration, label:'Акции'},
+    {match:{type:'cat', value:'fund'},  impact: impact*0.8, duration, label:'Фонды'}
+  ];
+}
+
+function generateNews(){
+  const n = rng.next() < 0.18 ? 1 : (rng.next() < 0.66 ? 2 : 3);
+  for(let i=0;i<n;i++) addRandomNews();
+}
+
+function addRandomNews(){
+  const r = rng.next();
+  if(r < 0.34)      companyNews();
+  else if(r < 0.48) sectorNews();
+  else if(r < 0.62) macroNews();
+  else if(r < 0.78) cryptoSpecificNews();
+  else if(r < 0.86) cryptoWideNews();
+  else if(r < 0.94) commodityNews();
+  else              marketWideNews();
+}
+
+function companyNews(){
+  const stocks = state.instruments.filter(i => i.cat === 'stock' && !i.dead);
+  if(!stocks.length) return;
+  const inst = rng.pick(stocks);
+  const pos = rng.next() < 0.5;
+  const pct = rng.range(0.06, 0.22);
+  const dur = rng.int(1, 4);
+  const arr = pos ? NEWS_C_POS : NEWS_C_NEG;
+  const t = rng.pick(arr);
+  const p = rng.int(5, 95);
+  pushNews(
+    tpl(t[0], {n:inst.name, p}),
+    tpl(t[1], {n:inst.name, p}),
+    [{match:{type:'id', value:inst.id}, impact: pos ? pct : -pct, duration: dur, label: inst.ticker}],
+    [{label: inst.ticker, sign: pos ? 1 : -1, instId: inst.id}],
+    'company'
+  );
+}
+
+function sectorNews(){
+  const secs = [...new Set(state.instruments.filter(i => i.cat === 'stock' && !i.dead).map(i => i.sector))];
+  if(!secs.length) return;
+  const s = rng.pick(secs);
+  const pos = rng.next() < 0.55;
+  const pct = rng.range(0.04, 0.13);
+  const dur = rng.int(2, 5);
+  const arr = pos ? NEWS_SECTOR_POS : NEWS_SECTOR_NEG;
+  const t = rng.pick(arr);
+  const p = rng.int(5, 90);
+  pushNews(
+    tpl(t[0], {s, p}),
+    tpl(t[1], {s, p}),
+    [{match:{type:'sector', value:s}, impact: pos ? pct : -pct, duration: dur, label:'Сектор ' + s}],
+    [{label:'Сектор ' + s, sign: pos ? 1 : -1, sector: s}],
+    'sector'
+  );
+}
+
+function macroNews(){
+  const kind = rng.int(0, 3);
+  if(kind === 0){
+    const rate = round2(rng.range(5, 18));
+    pushNews(
+      'Центробанк повысил ключевую ставку до ' + rate + '%',
+      'Ужесточение денежно-кредитной политики давит на акции и облигации, но поддерживает денежный рынок.',
+      [
+        {match:{type:'cat', value:'bond'},  impact:-0.07, duration:3, label:'Облигации'},
+        {match:{type:'cat', value:'stock'}, impact:-0.04, duration:3, label:'Акции'},
+        {match:{type:'cat', value:'fund'},  impact:-0.035, duration:3, label:'Фонды'},
+        {match:{type:'cat', value:'crypto'},impact:-0.06, duration:2, label:'Крипта'}
+      ],
+      [
+        {label:'Облигации', sign:-1, cat:'bond'},
+        {label:'Акции', sign:-1, cat:'stock'},
+        {label:'Крипта', sign:-1, cat:'crypto'}
+      ],
+      'macro'
+    );
+  } else if(kind === 1){
+    const rate = round2(rng.range(1, 6));
+    pushNews(
+      'Центробанк снизил ключевую ставку до ' + rate + '%',
+      'Мягкая политика стимулирует экономику. Рисковые активы реагируют ростом.',
+      [
+        {match:{type:'cat', value:'bond'},  impact: 0.07, duration:3, label:'Облигации'},
+        {match:{type:'cat', value:'stock'}, impact: 0.05, duration:3, label:'Акции'},
+        {match:{type:'cat', value:'fund'},  impact: 0.045, duration:3, label:'Фонды'},
+        {match:{type:'cat', value:'crypto'},impact: 0.07, duration:2, label:'Крипта'}
+      ],
+      [
+        {label:'Облигации', sign:1, cat:'bond'},
+        {label:'Акции', sign:1, cat:'stock'},
+        {label:'Крипта', sign:1, cat:'crypto'}
+      ],
+      'macro'
+    );
+  } else if(kind === 2){
+    pushNews(
+      'Инфляция ускорилась сильнее прогнозов',
+      'Рост цен заставляет инвесторов перекладываться в защитные активы и сырьё.',
+      [
+        {match:{type:'cat', value:'bond'},      impact:-0.05, duration:3, label:'Облигации'},
+        {match:{type:'cat', value:'stock'},     impact:-0.03, duration:3, label:'Акции'},
+        {match:{type:'cat', value:'commodity'}, impact: 0.05, duration:4, label:'Товары'}
+      ],
+      [
+        {label:'Облигации', sign:-1, cat:'bond'},
+        {label:'Акции', sign:-1, cat:'stock'},
+        {label:'Товары', sign:1, cat:'commodity'}
+      ],
+      'macro'
+    );
+  } else {
+    pushNews(
+      'Экономика вошла в рецессию',
+      'ВВП сокращается второй квартал подряд. Инвесторы бегут в защитные активы.',
+      [
+        {match:{type:'cat', value:'stock'},     impact:-0.07, duration:4, label:'Акции'},
+        {match:{type:'cat', value:'fund'},      impact:-0.06, duration:4, label:'Фонды'},
+        {match:{type:'cat', value:'bond'},      impact: 0.05, duration:4, label:'Облигации'},
+        {match:{type:'cat', value:'crypto'},    impact:-0.08, duration:3, label:'Крипта'},
+        {match:{type:'cat', value:'commodity'}, impact:-0.04, duration:3, label:'Товары'}
+      ],
+      [
+        {label:'Акции', sign:-1, cat:'stock'},
+        {label:'Облигации', sign:1, cat:'bond'},
+        {label:'Крипта', sign:-1, cat:'crypto'},
+        {label:'Товары', sign:-1, cat:'commodity'}
+      ],
+      'macro'
+    );
+  }
+}
+
+function cryptoSpecificNews(){
+  const coins = state.instruments.filter(i => i.cat === 'crypto' && !i.dead);
+  if(!coins.length) return;
+  const inst = rng.pick(coins);
+  const pos = rng.next() < 0.5;
+  const pct = rng.range(0.12, 0.40);
+  const dur = rng.int(1, 4);
+  const arr = pos ? NEWS_CRYPTO_POS : NEWS_CRYPTO_NEG;
+  const t = rng.pick(arr);
+  const p = rng.int(5, 400);
+  pushNews(
+    tpl(t[0], {n:inst.name, p}),
+    tpl(t[1], {n:inst.name, p}),
+    [{match:{type:'id', value:inst.id}, impact: pos ? pct : -pct, duration: dur, label: inst.ticker}],
+    [{label: inst.ticker, sign: pos ? 1 : -1, instId: inst.id}],
+    'crypto'
+  );
+}
+
+function cryptoWideNews(){
+  const pos = rng.next() < 0.5;
+  const pct = rng.range(0.05, 0.16);
+  const dur = rng.int(2, 4);
+  if(pos){
+    pushNews(
+      'Крипторынок получил одобрение крупного ETF',
+      'Институциональные инвесторы получили легальный доступ к криптовалютам.',
+      [{match:{type:'cat', value:'crypto'}, impact: pct, duration: dur, label:'Крипта'}],
+      [{label:'Крипта', sign:1, cat:'crypto'}],
+      'crypto'
+    );
+  } else {
+    pushNews(
+      'Крупный регулятор ужесточил правила для криптоиндустрии',
+      'Новые требования вынуждают биржи ограничить операции.',
+      [{match:{type:'cat', value:'crypto'}, impact:-pct, duration: dur, label:'Крипта'}],
+      [{label:'Крипта', sign:-1, cat:'crypto'}],
+      'crypto'
+    );
+  }
+}
+
+function commodityNews(){
+  const coms = state.instruments.filter(i => i.cat === 'commodity' && !i.dead);
+  if(!coms.length) return;
+  const inst = rng.pick(coms);
+  const pos = rng.next() < 0.5;
+  const pct = rng.range(0.05, 0.18);
+  const dur = rng.int(2, 5);
+  const arr = pos ? NEWS_COM_POS : NEWS_COM_NEG;
+  const t = rng.pick(arr);
+  const p = rng.int(3, 40);
+  pushNews(
+    tpl(t[0], {n:inst.name, p}),
+    tpl(t[1], {n:inst.name, p}),
+    [{match:{type:'id', value:inst.id}, impact: pos ? pct : -pct, duration: dur, label: inst.ticker}],
+    [{label: inst.ticker, sign: pos ? 1 : -1, instId: inst.id}],
+    'commodity'
+  );
+}
+
+function marketWideNews(){
+  const pos = rng.next() < 0.55;
+  const pct = rng.range(0.03, 0.08);
+  const dur = rng.int(2, 4);
+  if(pos){
+    pushNews(
+      'Фондовый рынок обновил исторический максимум',
+      'Оптимизм инвесторов подогревается сильной корпоративной отчётностью.',
+      equityTargets(pct, dur),
+      [{label:'Акции', sign:1, cat:'stock'},{label:'Фонды', sign:1, cat:'fund'}],
+      'market'
+    );
+  } else {
+    pushNews(
+      'Паника на биржах: рынок пережил худший день за год',
+      'Массовые распродажи охватили все сектора.',
+      equityTargets(-pct, dur),
+      [{label:'Акции', sign:-1, cat:'stock'},{label:'Фонды', sign:-1, cat:'fund'}],
+      'market'
+    );
+  }
+}
+
+/* =========================================================
+   GAME LOGIC
+   ========================================================= */
+function newGame(seedStr){
+  rng = new RNG(seedStr);
+  state = {
+    seed: seedStr,
+    day: 0,
+    cash: 100,
+    instruments: generateInstruments(),
+    holdings: {},
+    effects: [],
+    news: [],
+    trades: [],
+    portfolioHistory: [{day:0, value:100}],
+    over: false,
+    won: false,
+    rngA: rng.a
+  };
+  state.news.unshift({
+    day: 0,
+    headline: 'Добро пожаловать на рынок!',
+    body: 'У вас $100. Изучайте инструменты, следите за новостями и используйте плечо с умом. Цель — $1 000 000.',
+    tags: [], kind: 'info'
+  });
+  save();
+}
+
+function getInst(id){ return state.instruments.find(i => i.id === id); }
+
+function netWorth(){
+  let v = state.cash;
+  for(const id in state.holdings){
+    const h = state.holdings[id];
+    const inst = getInst(id);
+    if(!inst) continue;
+    v += h.qty * inst.price - h.debt;
+  }
+  return v;
+}
+
+function investedValue(){
+  let v = 0;
+  for(const id in state.holdings){
+    const inst = getInst(id);
+    if(inst) v += state.holdings[id].qty * inst.price;
+  }
+  return v;
+}
+function totalDebt(){
+  let v = 0;
+  for(const id in state.holdings) v += state.holdings[id].debt;
+  return v;
+}
+
+function changePct(inst){
+  const h = inst.history;
+  if(!h || h.length < 2) return 0;
+  return (h[h.length-1] / h[h.length-2] - 1) * 100;
+}
+
+function recordTrade(instId, type, qty, price, amount){
+  state.trades.push({day: state.day, instId, type, qty, price, amount});
+  if(state.trades.length > 1200) state.trades.shift();
+}
+
+function advanceDay(){
+  if(!state || state.over) return;
+
+  state.day++;
+  const marketRet = rng.gauss() * 0.009 + 0.0003;
+
+  for(const inst of state.instruments){
+    if(inst.dead) continue;
+
+    if(inst.cat === 'savings' || inst.cat === 'deposit'){
+      inst.price = 1;
+      inst.history.push(1);
+      if(inst.history.length > 240) inst.history.shift();
+      continue;
+    }
+
+    let ret = inst.drift || 0;
+
+    if(inst.cat === 'stock' || inst.cat === 'fund'){
+      ret += inst.beta * marketRet + inst.vol * rng.gauss();
+    } else if(inst.cat === 'crypto'){
+      ret += inst.beta * marketRet * 0.5 + inst.vol * rng.gauss();
+    } else if(inst.cat === 'bond'){
+      ret += -0.15 * marketRet + inst.vol * rng.gauss() + 0.004 * (100 - inst.price) / 100;
+    } else if(inst.cat === 'commodity'){
+      ret += inst.beta * marketRet * 0.3 + inst.vol * rng.gauss();
+    } else if(inst.cat === 'cashfund'){
+      ret = (inst.rate || 0) / 100 / 365;
+    }
+
+    for(const e of state.effects){
+      if(e.daysLeft > 0 && matchEffect(e, inst)) ret += e.daily;
+    }
+
+    inst.price = Math.max(0.01, inst.price * (1 + ret));
+    inst.history.push(inst.price);
+    if(inst.history.length > 240) inst.history.shift();
+  }
+
+  /* проценты по накопительным счетам и вкладам */
+  const toClose = [];
+  for(const id in state.holdings){
+    const inst = getInst(id);
+    const h = state.holdings[id];
+    if(!inst) continue;
+    if(inst.cat === 'savings'){
+      h.qty *= (1 + inst.rate/100/365);
+    } else if(inst.cat === 'deposit'){
+      h.qty *= (1 + inst.rate/100/365);
+      if(state.day - h.openDay >= inst.termDays) toClose.push(id);
+    }
+  }
+  for(const id of toClose){
+    const inst = getInst(id);
+    const h = state.holdings[id];
+    if(!h) continue;
+    state.cash += h.qty;
+    recordTrade(id, 'sell', h.qty, 1, h.qty);
+    state.news.unshift({
+      day: state.day,
+      headline: 'Вклад погашен: ' + inst.name,
+      body: 'На счёт зачислено ' + fmtMoney(h.qty) + ' (включая проценты).',
+      tags: [], kind: 'info'
+    });
+    delete state.holdings[id];
+  }
+
+  /* затухание эффектов */
+  for(const e of state.effects) e.daysLeft--;
+  state.effects = state.effects.filter(e => e.daysLeft > 0);
+
+  /* купоны */
+  if(state.day % 30 === 0){
+    for(const id in state.holdings){
+      const inst = getInst(id);
+      if(inst && inst.cat === 'bond' && !inst.dead){
+        const payout = state.holdings[id].qty * 100 * inst.coupon / 1200;
+        if(payout > 0.0001){
+          state.cash += payout;
+          toast('Купон по ' + inst.ticker + ': +' + fmtMoney(payout));
+        }
+      }
+    }
+  }
+
+  /* погашение облигаций */
+  for(const inst of state.instruments){
+    if(inst.cat === 'bond' && !inst.dead && state.day >= inst.maturityDay){
+      inst.price = 100;
+      const h = state.holdings[inst.id];
+      if(h){
+        state.cash += h.qty * 100 - h.debt;
+        delete state.holdings[inst.id];
+      }
+      inst.dead = true;
+      state.news.unshift({
+        day: state.day,
+        headline: 'Погашение: ' + inst.name,
+        body: 'Облигация погашена по номиналу $100. Средства зачислены на счёт.',
+        tags: [], kind: 'info'
+      });
+    }
+  }
+
+  /* проценты по долгу и ликвидации */
+  const liquidated = [];
+  const toLiquidate = [];
+  for(const id in state.holdings){
+    const h = state.holdings[id];
+    const inst = getInst(id);
+    if(!inst) continue;
+    if(h.debt > 0) h.debt *= 1.0004;
+    const posVal = h.qty * inst.price;
+    const equity = posVal - h.debt;
+    if(h.debt > 0 && equity < 0.08 * posVal) toLiquidate.push(id);
+  }
+  for(const id of toLiquidate){
+    const h = state.holdings[id];
+    const inst = getInst(id);
+    state.cash += Math.max(0, h.qty * inst.price - h.debt);
+    delete state.holdings[id];
+    liquidated.push(inst.name);
+  }
+  for(const nm of liquidated){
+    state.news.unshift({
+      day: state.day,
+      headline: '⚠️ Ликвидация позиции: ' + nm,
+      body: 'Маржинальная позиция закрыта принудительно из-за недостаточной обеспеченности.',
+      tags: [], kind: 'info'
+    });
+  }
+
+  generateNews();
+
+  state.portfolioHistory.push({day: state.day, value: netWorth()});
+  if(state.portfolioHistory.length > 500) state.portfolioHistory.shift();
+
+  state.rngA = rng.a;
+
+  const nw = netWorth();
+  if(nw >= GOAL && !state.won){
+    state.won = true;
+    state.over = true;
+  } else if(nw <= 0.5){
+    state.over = true;
+  }
+
+  save();
+}
+
+/* =========================================================
+   TRADING
+   ========================================================= */
+function buyInstrument(id, amount, lev){
+  const inst = getInst(id);
+  if(!inst || inst.dead) return 'Инструмент недоступен';
+  amount = Number(amount);
+  if(!isFinite(amount) || amount <= 0) return 'Введите корректную сумму';
+  if(amount > state.cash + 1e-9) return 'Недостаточно наличных';
+
+  if(inst.cat === 'deposit'){
+    if(state.holdings[id]) return 'Вклад уже открыт';
+    if(amount < inst.minAmount) return 'Минимальная сумма: $' + inst.minAmount;
+    state.cash -= amount;
+    state.holdings[id] = {qty: amount, debt: 0, avgCost: 1, invested: amount, openDay: state.day};
+    recordTrade(id, 'buy', amount, 1, amount);
+    save();
+    return null;
+  }
+
+  if(inst.cat === 'savings'){
+    const h = state.holdings[id] || (state.holdings[id] = {qty: 0, debt: 0, avgCost: 1, invested: 0});
+    h.qty += amount;
+    h.invested = (h.invested || 0) + amount;
+    state.cash -= amount;
+    recordTrade(id, 'buy', amount, 1, amount);
+    save();
+    return null;
+  }
+
+  if(inst.cat === 'cashfund') lev = 1;
+
+  const posVal = amount * lev;
+  const buyQty = posVal / inst.price;
+  const h = state.holdings[id] || (state.holdings[id] = {qty: 0, debt: 0, avgCost: inst.price, invested: 0});
+  h.avgCost = (h.avgCost * h.qty + inst.price * buyQty) / (h.qty + buyQty);
+  h.qty += buyQty;
+  h.debt += amount * (lev - 1);
+  state.cash -= amount;
+  recordTrade(id, 'buy', buyQty, inst.price, amount);
+  save();
+  return null;
+}
+
+function sellInstrument(id, qty){
+  const h = state.holdings[id];
+  if(!h) return 'Нет позиции';
+  const inst = getInst(id);
+  if(!inst) return 'Инструмент недоступен';
+
+  if(inst.cat === 'deposit'){
+    const accrued = Math.max(0, h.qty - h.invested);
+    const ret = h.invested + accrued * 0.5;
+    state.cash += ret;
+    recordTrade(id, 'sell', h.qty, 1, ret);
+    delete state.holdings[id];
+    save();
+    return null;
+  }
+
+  qty = Number(qty);
+  if(!isFinite(qty) || qty <= 0) return 'Введите количество';
+  if(qty > h.qty + 1e-8) return 'Недостаточно единиц';
+
+  const frac = qty / h.qty;
+  const proceeds = qty * inst.price;
+  const repay = h.debt * frac;
+  state.cash += proceeds - repay;
+  h.qty -= qty;
+  h.debt -= repay;
+  if(inst.cat === 'savings') h.invested = (h.invested || 0) * (1 - frac);
+  recordTrade(id, 'sell', qty, inst.price, proceeds);
+  if(h.qty < 1e-8) delete state.holdings[id];
+  save();
+  return null;
+}
+
+/* =========================================================
+   SAVE / LOAD
+   ========================================================= */
+function save(){
+  try{
+    const data = {
+      seed: state.seed, day: state.day, cash: state.cash,
+      instruments: state.instruments, holdings: state.holdings,
+      effects: state.effects, news: state.news, trades: state.trades,
+      portfolioHistory: state.portfolioHistory,
+      over: state.over, won: state.won, rngA: rng.a
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }catch(e){ /* ignore */ }
+}
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    state = d;
+    if(!state.trades) state.trades = [];
+    rng = new RNG(d.rngA || 1);
+    return true;
+  }catch(e){ return false; }
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+/* =========================================================
+   RENDER HELPERS
+   ========================================================= */
+function sparkline(data, w, h){
+  if(!data || data.length < 2) return '<svg width="'+w+'" height="'+h+'"></svg>';
+  const d = data.slice(-30);
+  let min = Infinity, max = -Infinity;
+  for(const v of d){ if(v<min)min=v; if(v>max)max=v; }
+  const r = (max-min) || 1;
+  const pts = d.map((v,i)=>{
+    const x = (i/(d.length-1))*w;
+    const y = h-2 - ((v-min)/r)*(h-4);
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  const up = d[d.length-1] >= d[0];
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">' +
+    '<polyline points="'+pts+'" fill="none" stroke="'+(up?'#22c55e':'#ef4444')+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+
+function drawLineChart(canvas, data, color, markers){
+  if(!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 320;
+  const H = canvas.clientHeight || 150;
+  canvas.width = Math.round(W*dpr);
+  canvas.height = Math.round(H*dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(!data || data.length < 2) return;
+
+  let min = Infinity, max = -Infinity;
+  for(const v of data){ if(v<min)min=v; if(v>max)max=v; }
+  if(min === max){ min *= 0.99; max *= 1.01; }
+  const pad = 6;
+  const x = i => pad + (i/(data.length-1))*(W-pad*2);
+  const y = v => H-pad - ((v-min)/(max-min))*(H-pad*2);
+
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0, color + '66');
+  grad.addColorStop(1, color + '00');
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(data[0]));
+  for(let i=1;i<data.length;i++) ctx.lineTo(x(i), y(data[i]));
+  ctx.lineTo(x(data.length-1), H-pad);
+  ctx.lineTo(x(0), H-pad);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(data[0]));
+  for(let i=1;i<data.length;i++) ctx.lineTo(x(i), y(data[i]));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x(data.length-1), y(data[data.length-1]), 3, 0, Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.fill();
+
+  if(markers && markers.length){
+    ctx.font = '600 9px -apple-system,BlinkMacSystemFont,sans-serif';
+    ctx.textAlign = 'center';
+    for(const m of markers){
+      if(m.index < 0 || m.index >= data.length) continue;
+      const px = x(m.index), py = y(data[m.index]);
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI*2);
+      ctx.fillStyle = m.type === 'buy' ? '#22c55e' : '#ef4444';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const a = m.amount || 0;
+      const txt = (m.type==='buy'?'+':'-') + '$' + (a >= 1000 ? (a/1000).toFixed(1)+'k' : a.toFixed(0));
+      ctx.fillStyle = m.type === 'buy' ? '#7bf3a3' : '#ff9b9b';
+      const ty = m.type === 'buy' ? py - 7 : py + 12;
+      ctx.fillText(txt, Math.max(14, Math.min(W-14, px)), Math.max(9, Math.min(H-2, ty)));
+    }
+  }
+}
+
+let toastTimer = null;
+function toast(text){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; }, 1600);
+  setTimeout(()=>el.remove(), 2000);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const content = document.getElementById('content');
+
+function render(){
+  if(!state) return;
+  document.getElementById('dayNum').textContent = state.day;
+  document.getElementById('hudCash').textContent = fmtMoney(state.cash);
+  const nw = netWorth();
+  const netEl = document.getElementById('hudNet');
+  netEl.textContent = fmtMoney(nw);
+  netEl.style.color = nw >= 100 ? 'var(--gold)' : '#ff9b9b';
+
+  const lp = (Math.log10(Math.max(nw, 1)) - 2) / 4;
+  document.getElementById('goalBar').style.width = Math.max(0, Math.min(1, lp)) * 100 + '%';
+
+  document.querySelectorAll('.tabs button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab === activeTab);
+  });
+
+  if(activeTab === 'market') renderMarket();
+  else if(activeTab === 'portfolio') renderPortfolio();
+  else renderNews();
+}
+
+/* ---------- MARKET ---------- */
+function renderMarket(){
+  const cats = ['all','stock','bond','fund','crypto','commodity','cashfund','savings','deposit'];
+  const chips = cats.map(k => '<button class="chip ' + (marketFilter===k?'active':'') + '" data-filter="'+k+'">' +
+    (k==='all' ? 'Все' : CATS[k].name) + '</button>').join('');
+
+  const sortOpts = [
+    ['cat','По категории'], ['name','По названию'],
+    ['priceAsc','Цена ↑'], ['priceDesc','Цена ↓'],
+    ['chgDesc','Рост ↓'], ['chgAsc','Рост ↑']
+  ].map(o => '<option value="'+o[0]+'" '+(marketSort===o[0]?'selected':'')+'>'+o[1]+'</option>').join('');
+
+  const html = '<div class="chips">' + chips + '</div>' +
+    '<div class="market-tools">' +
+      '<input id="searchInput" class="search" placeholder="Поиск: имя, тикер, сектор..." value="'+esc(marketSearch)+'">' +
+      '<select id="sortSelect" class="sort">' + sortOpts + '</select>' +
+    '</div>' +
+    '<div id="marketList"></div>';
+
+  content.innerHTML = html;
+
+  const si = document.getElementById('searchInput');
+  const ss = document.getElementById('sortSelect');
+  si.addEventListener('input', ()=>{ marketSearch = si.value; renderMarketList(); });
+  ss.addEventListener('change', ()=>{ marketSort = ss.value; renderMarketList(); });
+
+  renderMarketList();
+}
+
+function renderMarketList(){
+  const box = document.getElementById('marketList');
+  if(!box) return;
+
+  let list = state.instruments.filter(i => !i.dead);
+  if(marketFilter !== 'all') list = list.filter(i => i.cat === marketFilter);
+
+  const q = marketSearch.trim().toLowerCase();
+  if(q){
+    list = list.filter(i =>
+      i.name.toLowerCase().includes(q) ||
+      i.ticker.toLowerCase().includes(q) ||
+      (i.sector && i.sector.toLowerCase().includes(q)) ||
+      (i.issuer && i.issuer.toLowerCase().includes(q)) ||
+      CATS[i.cat].name.toLowerCase().includes(q)
+    );
+  }
+
+  const order = ['stock','bond','fund','crypto','commodity','cashfund','savings','deposit'];
+  switch(marketSort){
+    case 'name': list.sort((a,b)=>a.name.localeCompare(b.name)); break;
+    case 'priceAsc': list.sort((a,b)=>a.price-b.price); break;
+    case 'priceDesc': list.sort((a,b)=>b.price-a.price); break;
+    case 'chgDesc': list.sort((a,b)=>changePct(b)-changePct(a)); break;
+    case 'chgAsc': list.sort((a,b)=>changePct(a)-changePct(b)); break;
+    default:
+      list.sort((a,b)=>{
+        const d = order.indexOf(a.cat) - order.indexOf(b.cat);
+        return d !== 0 ? d : a.name.localeCompare(b.name);
+      });
+  }
+
+  if(!list.length){
+    box.innerHTML = '<div class="empty">Ничего не найдено</div>';
+    return;
+  }
+
+  let html = '';
+  for(const inst of list){
+    const isPassive = inst.cat === 'savings' || inst.cat === 'deposit';
+    const chg = changePct(inst);
+    const cls = chg >= 0 ? 'up' : 'down';
+    const sign = chg >= 0 ? '+' : '';
+
+    let sub = CATS[inst.cat].name;
+    if(inst.sector) sub += ' · ' + esc(inst.sector);
+    if(inst.cat === 'deposit') sub += ' · ' + inst.termDays + ' дн.';
+    if(inst.cat === 'savings') sub += ' · без срока';
+
+    const mid = isPassive
+      ? '<span style="font-size:11px;color:var(--green);font-weight:700">' + inst.rate.toFixed(1) + '%</span>'
+      : sparkline(inst.history, 58, 24);
+
+    const right = isPassive
+      ? '<div class="price" style="color:var(--green)">' + inst.rate.toFixed(1) + '%</div><div class="chg" style="color:var(--muted)">годовых</div>'
+      : '<div class="price">$' + fmtPrice(inst.price) + '</div><div class="chg ' + cls + '">' + sign + chg.toFixed(2) + '%</div>';
+
+    html += '<div class="item" data-id="' + inst.id + '">' +
+      '<div class="item-left">' +
+        '<div class="item-name">' + esc(inst.name) + '<span class="tick">' + esc(inst.ticker) + '</span></div>' +
+        '<div class="item-sub">' + sub + '</div>' +
+      '</div>' +
+      '<div class="item-mid">' + mid + '</div>' +
+      '<div class="item-right">' + right + '</div>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- PORTFOLIO ---------- */
+function renderPortfolio(){
+  const nw = netWorth();
+  const inv = investedValue();
+  const debt = totalDebt();
+  const ids = Object.keys(state.holdings);
+
+  let html = '<div class="summary">' +
+    '<div class="sum-card"><span>Капитал</span><b style="color:var(--gold)">'+fmtMoney(nw)+'</b></div>' +
+    '<div class="sum-card"><span>Наличные</span><b>'+fmtMoney(state.cash)+'</b></div>' +
+    '<div class="sum-card"><span>В активах</span><b>'+fmtMoney(inv)+'</b></div>' +
+    '<div class="sum-card"><span>Заёмные средства</span><b style="color:'+(debt>0?'#ffb547':'var(--text)')+'">'+fmtMoney(debt)+'</b></div>' +
+  '</div>';
+
+  html += '<div class="chart-wrap"><h4>Динамика капитала</h4><canvas id="pfChart"></canvas></div>';
+
+  if(!ids.length){
+    html += '<div class="empty">Портфель пуст.<br>Перейдите на вкладку «Рынок» и купите первый актив.</div>';
+  } else {
+    for(const id of ids){
+      const h = state.holdings[id];
+      const inst = getInst(id);
+      if(!inst) continue;
+
+      const value = h.qty * inst.price;
+      const equity = value - h.debt;
+
+      let subLeft = '', pnlHtml = '';
+      if(inst.cat === 'deposit'){
+        const accrued = h.qty - (h.invested || 0);
+        subLeft = 'Вклад · ' + inst.termDays + ' дн. · до дня ' + (h.openDay + inst.termDays);
+        pnlHtml = '<span class="pnl up">+' + fmtMoney(accrued) + '</span>';
+      } else if(inst.cat === 'savings'){
+        const accrued = h.qty - (h.invested || 0);
+        subLeft = 'Счёт · ' + inst.rate.toFixed(1) + '% годовых';
+        pnlHtml = '<span class="pnl ' + (accrued >= 0 ? 'up' : 'down') + '">+' + fmtMoney(accrued) + '</span>';
+      } else {
+        const pnl = h.qty * (inst.price - h.avgCost);
+        const pct = h.avgCost > 0 ? (inst.price / h.avgCost - 1) * 100 : 0;
+        subLeft = h.qty.toFixed(4) + ' шт · вход $' + fmtPrice(h.avgCost);
+        pnlHtml = '<span class="pnl ' + (pnl >= 0 ? 'up' : 'down') + '">' +
+          (pct >= 0 ? '+' : '') + pct.toFixed(2) + '% (' + fmtMoney(pnl) + ')</span>';
+      }
+
+      html += '<div class="hold" data-open="' + id + '">' +
+        '<div class="hold-top">' +
+          '<div class="hold-name">' + esc(inst.name) + '</div>' +
+          '<div class="hold-val">' + fmtMoney(equity) + '</div>' +
+        '</div>' +
+        '<div class="hold-sub">' +
+          '<span>' + subLeft + '</span>' +
+          pnlHtml +
+        '</div>' +
+        (h.debt > 0.01 ? '<div class="hold-sub"><span class="debt-tag">Заём: ' + fmtMoney(h.debt) + '</span><span></span></div>' : '') +
+      '</div>';
+    }
+  }
+
+  content.innerHTML = html;
+
+  requestAnimationFrame(()=>{
+    const cv = document.getElementById('pfChart');
+    if(cv){
+      let data = state.portfolioHistory.map(p => p.value);
+      if(data.length < 2) data = [100, data[0] || 100];
+      drawLineChart(cv, data, '#fbbf24');
+    }
+  });
+}
+
+/* ---------- NEWS ---------- */
+function renderNews(){
+  const items = state.news.slice(0, 60);
+  let html = '';
+  if(!items.length) html = '<div class="empty">Новостей пока нет.</div>';
+  for(const n of items){
+    const tags = (n.tags || []).map(t => {
+      let attrs = '';
+      if(t.instId) attrs = 'data-inst="' + t.instId + '"';
+      else if(t.cat) attrs = 'data-cat="' + t.cat + '"';
+      else if(t.sector) attrs = 'data-sector="' + esc(t.sector) + '"';
+      const clickable = attrs ? ' clickable' : '';
+      return '<span class="tag ' + (t.sign > 0 ? 'up' : 'down') + clickable + '" ' + attrs + '>' +
+        esc(t.label) + ' ' + (t.sign > 0 ? '▲' : '▼') + '</span>';
+    }).join('');
+
+    html += '<div class="news-card">' +
+      '<div class="news-day">День ' + n.day + '</div>' +
+      '<div class="news-head">' + esc(n.headline) + '</div>' +
+      '<div class="news-body">' + esc(n.body) + '</div>' +
+      (tags ? '<div class="news-tags">' + tags + '</div>' : '') +
+    '</div>';
+  }
+  content.innerHTML = html;
+}
+
+/* =========================================================
+   INSTRUMENT MODAL
+   ========================================================= */
+const modal = document.getElementById('modal');
+const sheet = document.getElementById('sheet');
+
+function statsHtml(inst){
+  const rows = [];
+  if(inst.cat === 'stock'){
+    rows.push(['Сектор', inst.sector]);
+    rows.push(['Капитализация', fmtMoney(inst.mcap)]);
+    rows.push(['P/E', inst.pe.toFixed(1)]);
+    rows.push(['Дивиденды', inst.div > 0 ? inst.div.toFixed(1) + '%' : '—']);
+    rows.push(['Бета', inst.beta.toFixed(2)]);
+    rows.push(['Волатильность', (inst.vol*100).toFixed(1) + '%/день']);
+  } else if(inst.cat === 'bond'){
+    rows.push(['Купон', inst.coupon.toFixed(2) + '% годовых']);
+    rows.push(['Рейтинг', inst.rating]);
+    rows.push(['Погашение', 'день ' + inst.maturityDay]);
+    rows.push(['Номинал', '$100.00']);
+    rows.push(['Эмитент', inst.gov ? 'Государство' : inst.issuer]);
+    rows.push(['Риск', 'низкий']);
+  } else if(inst.cat === 'fund'){
+    rows.push(['Стратегия', inst.strategy]);
+    rows.push(['Бета', inst.beta.toFixed(2)]);
+    rows.push(['Волатильность', (inst.vol*100).toFixed(1) + '%/день']);
+    rows.push(['Тип', 'ETF / ПИФ']);
+  } else if(inst.cat === 'crypto'){
+    rows.push(['Стейкинг', inst.staking > 0 ? inst.staking.toFixed(1) + '% годовых' : '—']);
+    rows.push(['Эмиссия', inst.supply]);
+    rows.push(['Волатильность', (inst.vol*100).toFixed(1) + '%/день']);
+    rows.push(['Риск', 'очень высокий']);
+  } else if(inst.cat === 'commodity'){
+    rows.push(['Единица', inst.unit]);
+    rows.push(['Волатильность', (inst.vol*100).toFixed(1) + '%/день']);
+    rows.push(['Корреляция с рынком', inst.beta.toFixed(2)]);
+  } else if(inst.cat === 'cashfund'){
+    rows.push(['Ставка', inst.rate.toFixed(2) + '% годовых']);
+    rows.push(['Риск', 'минимальный']);
+    rows.push(['Ликвидность', 'мгновенная']);
+  } else if(inst.cat === 'savings'){
+    rows.push(['Ставка', inst.rate.toFixed(2) + '% годовых']);
+    rows.push(['Тип', 'Накопительный счёт']);
+    rows.push(['Пополнение', 'в любой момент']);
+    rows.push(['Снятие', 'без потерь']);
+  } else if(inst.cat === 'deposit'){
+    rows.push(['Ставка', inst.rate.toFixed(2) + '% годовых']);
+    rows.push(['Срок', inst.termDays + ' дней']);
+    rows.push(['Мин. сумма', '$' + inst.minAmount]);
+    rows.push(['Досрочно', 'проценты × 0.5']);
+  }
+  return '<div class="stats">' + rows.map(r =>
+    '<div class="stat"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'
+  ).join('') + '</div>';
+}
+
+function openInstrument(id){
+  const inst = getInst(id);
+  if(!inst) return;
+  curInstId = id;
+  curLev = 1;
+
+  const isPassive = inst.cat === 'savings' || inst.cat === 'deposit';
+  const chg = changePct(inst);
+  const cls = chg >= 0 ? 'up' : 'down';
+  const sign = chg >= 0 ? '+' : '';
+  const h = state.holdings[id];
+
+  let html = '<div class="sheet-head">' +
+    '<div><h3>' + esc(inst.name) + '</h3><div class="cat">' + CATS[inst.cat].name + ' · ' + esc(inst.ticker) + '</div></div>' +
+    '<button class="close-x" id="closeModal">✕</button>' +
+  '</div>';
+
+  if(isPassive){
+    html += '<div><span class="big-price">' + inst.rate.toFixed(2) + '%</span>' +
+      '<span class="big-chg" style="color:var(--muted);font-size:12px">годовых</span></div>';
+  } else {
+    html += '<div><span class="big-price">$' + fmtPrice(inst.price) + '</span>' +
+      '<span class="big-chg ' + cls + '">' + sign + chg.toFixed(2) + '%</span></div>';
+  }
+
+  if(!isPassive){
+    html += '<div class="chart-wrap" style="margin-top:14px"><h4>График цены</h4><canvas id="instChart"></canvas></div>';
+  }
+
+  html += statsHtml(inst);
+
+  if(h){
+    let rowsHtml = '';
+    if(isPassive){
+      rowsHtml += '<div class="row"><span>Баланс</span><b>' + fmtMoney(h.qty) + '</b></div>';
+      rowsHtml += '<div class="row"><span>Вложено</span><b>' + fmtMoney(h.invested || 0) + '</b></div>';
+      rowsHtml += '<div class="row"><span>Начислено</span><b class="up">' + fmtMoney(h.qty - (h.invested || 0)) + '</b></div>';
+      if(inst.cat === 'deposit'){
+        rowsHtml += '<div class="row"><span>Погашение</span><b>день ' + (h.openDay + inst.termDays) + '</b></div>';
+      }
+    } else {
+      const value = h.qty * inst.price;
+      const pnl = h.qty * (inst.price - h.avgCost);
+      rowsHtml += '<div class="row"><span>В портфеле</span><b>' + h.qty.toFixed(4) + ' шт</b></div>';
+      rowsHtml += '<div class="row"><span>Средняя цена входа</span><b>$' + fmtPrice(h.avgCost) + '</b></div>';
+      rowsHtml += '<div class="row"><span>Стоимость</span><b>' + fmtMoney(value) + '</b></div>';
+      if(h.debt > 0.01) rowsHtml += '<div class="row"><span>Заём</span><b style="color:#ffb547">' + fmtMoney(h.debt) + '</b></div>';
+      rowsHtml += '<div class="row"><span>Собственный капитал</span><b>' + fmtMoney(value - h.debt) + '</b></div>';
+      rowsHtml += '<div class="row"><span>Прибыль</span><b class="' + (pnl >= 0 ? 'up' : 'down') + '">' + fmtMoney(pnl) + '</b></div>';
+    }
+    html += '<div class="pos-box">' + rowsHtml + '</div>';
+  }
+
+  if(inst.cat === 'deposit'){
+    if(h){
+      html += '<div class="section-title">Управление</div>';
+      html += '<button class="btn red full" id="closeDep" style="max-width:none">Закрыть досрочно</button>';
+      html += '<div class="hint-small">Досрочное закрытие: проценты начисляются по половинной ставке.</div>';
+    } else {
+      html += '<div class="section-title">Открыть вклад</div>';
+      html += '<div class="trade-row"><input id="buyAmount" type="number" inputmode="decimal" min="0" placeholder="Сумма в $ (мин. $' + inst.minAmount + ')"></div>';
+      html += '<button class="btn green full" id="doBuy" style="max-width:none">Открыть вклад</button>';
+    }
+  } else if(inst.cat === 'savings'){
+    html += '<div class="section-title">Пополнить</div>';
+    html += '<div class="trade-row"><input id="buyAmount" type="number" inputmode="decimal" min="0" placeholder="Сумма в $"></div>';
+    html += '<button class="btn green full" id="doBuy" style="max-width:none">Пополнить</button>';
+    if(h){
+      html += '<div class="section-title">Снять</div>';
+      html += '<div class="trade-row"><input id="sellQty" type="number" inputmode="decimal" min="0" placeholder="Сумма в $"><button class="btn red" id="doSell">Снять</button></div>';
+    }
+  } else {
+    html += '<div class="section-title">Купить</div>';
+    html += '<div class="trade-row"><input id="buyAmount" type="number" inputmode="decimal" min="0" placeholder="Сумма в $"></div>';
+    if(inst.cat !== 'cashfund'){
+      html += '<div class="levs" id="levs">' +
+        [1,2,5,10].map(l => '<button data-lev="' + l + '" class="' + (l === 1 ? 'active' : '') + '">' + l + 'x</button>').join('') +
+      '</div>';
+    }
+    html += '<button class="btn green full" id="doBuy" style="max-width:none">Купить</button>';
+
+    if(h){
+      html += '<div class="section-title">Продать</div>';
+      html += '<div class="trade-row"><input id="sellQty" type="number" inputmode="decimal" min="0" placeholder="Количество, шт"><button class="btn red" id="doSell">Продать</button></div>';
+      html += '<div class="hint-small">В наличии: ' + h.qty.toFixed(4) + ' шт</div>';
+    }
+  }
+
+  html += '<div id="tradeMsg"></div>';
+
+  sheet.innerHTML = html;
+  modal.classList.remove('hidden');
+
+  if(!isPassive){
+    requestAnimationFrame(()=>{
+      const data = inst.history;
+      const baseDay = state.day - (data.length - 1);
+      const markers = state.trades
+        .filter(t => t.instId === id)
+        .slice(-20)
+        .map(t => ({index: t.day - baseDay, type: t.type, amount: t.amount}))
+        .filter(m => m.index >= 0 && m.index < data.length);
+      drawLineChart(document.getElementById('instChart'), data, CATS[inst.cat].color, markers);
+    });
+  }
+
+  document.getElementById('closeModal').onclick = closeModal;
+
+  const levsEl = document.getElementById('levs');
+  if(levsEl){
+    levsEl.querySelectorAll('button').forEach(b=>{
+      b.onclick = ()=>{
+        curLev = Number(b.dataset.lev);
+        levsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x === b));
+      };
+    });
+  }
+
+  const doBuy = document.getElementById('doBuy');
+  if(doBuy){
+    doBuy.onclick = ()=>{
+      const amount = parseFloat(document.getElementById('buyAmount').value);
+      const err = buyInstrument(id, amount, curLev);
+      if(err){ showMsg(err, true); return; }
+      render();
+      openInstrument(id);
+      showMsg(inst.cat === 'deposit' ? 'Вклад открыт' : 'Покупка совершена', false);
+    };
+  }
+
+  const doSell = document.getElementById('doSell');
+  if(doSell){
+    doSell.onclick = ()=>{
+      const qty = parseFloat(document.getElementById('sellQty').value);
+      const err = sellInstrument(id, qty);
+      if(err){ showMsg(err, true); return; }
+      render();
+      openInstrument(id);
+      showMsg(inst.cat === 'savings' ? 'Средства сняты' : 'Продажа совершена', false);
+    };
+  }
+
+  const closeDep = document.getElementById('closeDep');
+  if(closeDep){
+    closeDep.onclick = ()=>{
+      if(!confirm('Закрыть вклад досрочно? Проценты будут начислены по половинной ставке.')) return;
+      const err = sellInstrument(id, 0);
+      if(err){ showMsg(err, true); return; }
+      render();
+      openInstrument(id);
+      showMsg('Вклад закрыт', false);
+    };
+  }
+}
+
+function showMsg(text, isErr){
+  const el = document.getElementById('tradeMsg');
+  if(!el) return;
+  el.className = 'msg' + (isErr ? ' err' : '');
+  el.textContent = text;
+}
+
+function closeModal(){
+  modal.classList.add('hidden');
+  curInstId = null;
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+document.getElementById('content').addEventListener('click', (e)=>{
+  const tag = e.target.closest('.tag');
+  if(tag){
+    if(tag.dataset.inst){ openInstrument(tag.dataset.inst); return; }
+    if(tag.dataset.cat){ marketFilter = tag.dataset.cat; marketSearch = ''; activeTab = 'market'; render(); return; }
+    if(tag.dataset.sector){ marketFilter = 'stock'; marketSearch = tag.dataset.sector; activeTab = 'market'; render(); return; }
+  }
+
+  const chip = e.target.closest('.chip');
+  if(chip){ marketFilter = chip.dataset.filter; renderMarket(); return; }
+
+  const hold = e.target.closest('.hold[data-open]');
+  if(hold){ openInstrument(hold.dataset.open); return; }
+
+  const item = e.target.closest('.item');
+  if(item && item.dataset.id){ openInstrument(item.dataset.id); return; }
+});
+
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick = ()=>{ activeTab = b.dataset.tab; render(); };
+});
+
+document.getElementById('btnDay').onclick = ()=>{
+  if(state.over){ checkEnd(); return; }
+  advanceDay();
+  render();
+  checkEnd();
+};
+
+document.getElementById('btnWeek').onclick = ()=>{
+  if(state.over){ checkEnd(); return; }
+  for(let i=0;i<7;i++){
+    if(state.over) break;
+    advanceDay();
+  }
+  render();
+  checkEnd();
+};
+
+function checkEnd(){
+  if(!state.over) return;
+  if(state.won){
+    showEndScreen('🏆 Победа!', 'Вы превратили $100 в ' + fmtMoney(netWorth()) + ' за ' + state.day + ' дней!', true);
+  } else {
+    showEndScreen('💀 Банкротство', 'Капитал обнулился на дне ' + state.day + '. Попробуйте другой сид.', false);
+  }
+}
+
+function showEndScreen(title, text, won){
+  if(document.querySelector('.win-overlay')) return;
+  const ov = document.createElement('div');
+  ov.className = 'win-overlay';
+  ov.innerHTML = '<h2>' + esc(title) + '</h2>' +
+    '<p style="color:#8492a8;max-width:400px;line-height:1.6">' + esc(text) + '</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+      '<button class="btn green" id="ovNew">Новая игра</button>' +
+      '<button class="btn ghost" id="ovClose">Посмотреть</button>' +
+    '</div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#ovNew').onclick = ()=>{ ov.remove(); clearSave(); location.reload(); };
+  ov.querySelector('#ovClose').onclick = ()=> ov.remove();
+}
+
+modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+/* =========================================================
+   START SCREEN
+   ========================================================= */
+const seedInput = document.getElementById('seedInput');
+const startBtn = document.getElementById('startBtn');
+const continueBtn = document.getElementById('continueBtn');
+
+function randomSeedStr(){
+  const a = ['альфа','бета','гамма','дельта','омега','сигма','вектор','квант','нео','астра','нова','пульс','кобальт','титан'];
+  const b = ['рынок','бык','медведь','пик','дон','волна','шторм','ралли','тренд','поток'];
+  const n = Math.floor(Math.random()*9000)+1000;
+  return a[Math.floor(Math.random()*a.length)] + '-' + b[Math.floor(Math.random()*b.length)] + '-' + n;
+}
+
+seedInput.value = randomSeedStr();
+
+document.getElementById('randomSeed').onclick = ()=>{
+  seedInput.value = randomSeedStr();
+};
+
+if(localStorage.getItem(SAVE_KEY)){
+  continueBtn.classList.remove('hidden');
+  continueBtn.onclick = ()=>{
+    if(loadSave()){
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');
+      activeTab = 'market';
+      render();
+      if(state.over) checkEnd();
+    } else {
+      toast('Не удалось загрузить сохранение');
+    }
+  };
+}
+
+startBtn.onclick = ()=>{
+  const seed = (seedInput.value || '').trim() || randomSeedStr();
+  if(localStorage.getItem(SAVE_KEY)){
+    if(!confirm('Начать новую игру? Текущее сохранение будет удалено.')) return;
+  }
+  clearSave();
+  newGame(seed);
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  activeTab = 'market';
+  render();
+};
+
+seedInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') startBtn.click(); });
+</script>
+</body>
+</html>
